@@ -1,0 +1,29 @@
+DEFINE
+    MEASURE 'FactClimate'[Total Observation] = COUNTROWS('FactClimate')
+    MEASURE 'DimDate'[Average Indicator] = AVERAGE(FactClimate[Value])
+    MEASURE 'DimDate'[Highest Indicator] = MAX(FactClimate[Value])
+    MEASURE 'DimDate'[Lowest Indicator] = MIN(FactClimate[Value])
+    MEASURE 'DimDate'[Unsmooth Average] = CALCULATE([Average Indicator], DimMeasurementType[MeasureType] = "Unsmoothed")
+    MEASURE 'DimDate'[Smoothed Average] = CALCULATE([Average Indicator], DimMeasurementType[MeasureType] = "Smoothed")
+    MEASURE 'DimDate'[Previous Year Indicator] = CALCULATE([Average Indicator], SAMEPERIODLASTYEAR(DimDate[Date]))
+    MEASURE 'DimDate'[YoY Indicator Change] = var CurrentValue = [Average Indicator]
+var PreviousValue = [Previous Year Indicator]
+
+RETURN
+IF(
+    not ISBLANK(CurrentValue) && 
+    not ISBLANK(PreviousValue),
+    CurrentValue - PreviousValue
+)
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "Total Observation", [Total Observation],
+        "Average Indicator", [Average Indicator],
+        "Highest Indicator", [Highest Indicator],
+        "Lowest Indicator", [Lowest Indicator],
+        "Unsmooth Average", [Unsmooth Average],
+        "Smoothed Average", [Smoothed Average],
+        "Previous Year Indicator", [Previous Year Indicator],
+        "YoY Indicator Change", [YoY Indicator Change]
+    )
