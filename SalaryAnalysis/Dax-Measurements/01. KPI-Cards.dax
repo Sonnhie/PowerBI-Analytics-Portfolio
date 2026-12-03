@@ -1,0 +1,24 @@
+//Job market analysis measures
+//Salary and compensation analysis
+
+Total Job Postings = COUNTROWS(Cleaned_salary_data)
+
+Total Job posting by Sector = CALCULATE(COUNTROWS(Cleaned_salary_data), DimSector[Sector])
+
+Total Job posting by States = CALCULATE(COUNTROWS(Cleaned_salary_data), DimState[State])
+
+Total Job Postings = COUNTROWS(Cleaned_salary_data)
+
+Average estimated salary = AVERAGE(Cleaned_salary_data[Max. Salary])
+
+Avg. Min. Salary by Role = CALCULATE(AVERAGE(Cleaned_salary_data[Min. Salary]), DimRole[Role])
+
+Avg. Max. Salary by Role = CALCULATE(AVERAGE(Cleaned_salary_data[Max. Salary]),DimRole[Role])
+
+Avg. Min. Salary by Sector = CALCULATE(AVERAGE(Cleaned_salary_data[Min. Salary]),DimSector[Sector])
+
+Avg. Max. Salary by Sector = CALCULATE(AVERAGE(Cleaned_salary_data[Max. Salary]),DimSector[Sector])
+
+Highest Estimated Salary = MAX(AVERAGE(Cleaned_salary_data[Min. Salary]), AVERAGE(Cleaned_salary_data[Max. Salary]))
+
+Median Estimated Salary = MEDIAN(Cleaned_salary_data[Max. Salary])

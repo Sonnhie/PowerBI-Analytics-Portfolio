@@ -1,0 +1,26 @@
+# Windows temporary files
+Thumbs.db
+Desktop.ini
+
+# Power BI temporary files
+*.tmp
+*.lock
+
+# Power BI project local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Excel temporary files
+~$*.xlsx
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Local backups
+*.bak
+
+# Confidential data
+**/PrivateData/
+**/Confidential/
