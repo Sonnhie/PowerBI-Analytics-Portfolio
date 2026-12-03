@@ -10,8 +10,8 @@ Desktop.ini
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 
-# Excel temporary files
-~$*.xlsx
+# Excel workbook lock files
+~$*.xls*
 
 # Environment and credentials
 .env
