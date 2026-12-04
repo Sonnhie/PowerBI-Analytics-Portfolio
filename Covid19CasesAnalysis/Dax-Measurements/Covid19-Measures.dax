@@ -1,0 +1,87 @@
+// Run in Power BI Desktop DAX query view with Covid19CasesAnalysis.pbix open.
+DEFINE
+    MEASURE 'FactCovidDaily'[Total Cumulative Cases] =
+        VAR LatestDate = MAX ( 'DimDate'[date] )
+        RETURN
+            CALCULATE (
+                SUM ( 'FactCovidDaily'[cases] ),
+                'DimDate'[date] = LatestDate
+            )
+
+    MEASURE 'FactCovidDaily'[Total Cumulative Death] =
+        VAR LatestDate = MAX ( 'DimDate'[date] )
+        RETURN
+            CALCULATE (
+                SUM ( 'FactCovidDaily'[deaths] ),
+                'DimDate'[date] = LatestDate
+            )
+
+    MEASURE 'FactCovidDaily'[Previous Day Case] =
+        CALCULATE (
+            [Total Cumulative Cases],
+            DATEADD ( 'DimDate'[date], -1, DAY )
+        )
+
+    MEASURE 'FactCovidDaily'[Previous Day Death] =
+        CALCULATE (
+            [Total Cumulative Death],
+            DATEADD ( 'DimDate'[date], -1, DAY )
+        )
+
+    MEASURE 'FactCovidDaily'[Daily Net Case] =
+        VAR CurrentCase = [Total Cumulative Cases]
+        VAR PreviousCase = [Previous Day Case]
+        RETURN
+            IF (
+                ISBLANK ( PreviousCase ) || ISBLANK ( CurrentCase ),
+                BLANK (),
+                CurrentCase - PreviousCase
+            )
+
+    MEASURE 'FactCovidDaily'[Daily Net Death] =
+        VAR CurrentDeath = [Total Cumulative Death]
+        VAR PreviousDeath = [Previous Day Death]
+        RETURN
+            IF (
+                ISBLANK ( PreviousDeath ) || ISBLANK ( CurrentDeath ),
+                BLANK (),
+                CurrentDeath - PreviousDeath
+            )
+
+    MEASURE 'FactCovidDaily'[Average Cases Per Day] =
+        AVERAGEX ( VALUES ( 'DimDate'[date] ), 'FactCovidDaily'[Daily Net Case] )
+
+    MEASURE 'FactCovidDaily'[Average Death per day] =
+        AVERAGEX ( VALUES ( 'DimDate'[date] ), 'FactCovidDaily'[Daily Net Death] )
+
+    // Saved card measures sum across the disconnected history table.
+    MEASURE 'FactCovidDaily'[CumulativeCases] =
+        CALCULATE (
+            SUM ( 'Covid19-History'[cases] ),
+            'DimDate'[date] = MAX ( 'DimDate'[date] )
+        )
+
+    MEASURE 'FactCovidDaily'[CumulativeDeath] =
+        CALCULATE (
+            SUM ( 'Covid19-History'[deaths] ),
+            FILTER (
+                ALLSELECTED ( 'DimDate'[date] ),
+                'DimDate'[date] <= MAX ( 'DimDate'[date] )
+            )
+        )
+
+// Verify the snapshots and daily changes against the final two CSV dates.
+EVALUATE
+    SUMMARIZECOLUMNS (
+        'DimDate'[date],
+        FILTER (
+            ALL ( 'DimDate'[date] ),
+            'DimDate'[date] >= DATE ( 2023, 3, 22 )
+                && 'DimDate'[date] <= DATE ( 2023, 3, 23 )
+        ),
+        "Cumulative cases", [Total Cumulative Cases],
+        "Cumulative deaths", [Total Cumulative Death],
+        "Daily net cases", [Daily Net Case],
+        "Daily net deaths", [Daily Net Death]
+    )
+ORDER BY 'DimDate'[date]
