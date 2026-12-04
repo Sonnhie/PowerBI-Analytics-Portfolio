@@ -1,0 +1,23 @@
+// AfrPowerOS Power BI measures. Run in DAX query view with the report open.
+DEFINE
+    MEASURE 'DimRegion'[Countries Tracked] =
+        DISTINCTCOUNT ( 'countries'[Country] )
+
+    MEASURE 'DimRegion'[Countries With Planned Capacity] =
+        COALESCE ( COUNT ( 'countries'[capacity_gw_planned] ), 0 )
+
+    MEASURE 'DimRegion'[Countries with Target] =
+        COALESCE ( COUNT ( 'countries'[first_grid_target_year] ), 0 )
+
+    MEASURE 'DimRegion'[Reported Planned GW] =
+        SUM ( 'countries'[capacity_gw_planned] )
+
+// Expected for the bundled snapshot: 22 countries, 7 with capacity,
+// 6 with a grid target, and 26.4 GW of reported planned capacity.
+EVALUATE
+    ROW (
+        "Countries tracked", [Countries Tracked],
+        "With planned capacity", [Countries With Planned Capacity],
+        "With grid target", [Countries with Target],
+        "Reported planned GW", [Reported Planned GW]
+    )
